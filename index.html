@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>50 Must-Visit Places in Thailand</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --gold: #C5A55A;
+  --gold-light: #E8D5A3;
+  --navy: #0B1D3A;
+  --navy-deep: #06101F;
+  --teal: #1A7A6D;
+  --teal-light: #2EC4B6;
+  --coral: #E07A5F;
+  --coral-light: #F2A78F;
+  --cream: #FDF6EC;
+  --cream-dark: #F0E6D3;
+  --ink: #1A1A2E;
+  --paper: #FEFCF7;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: #E8E0D4;
+  font-family: 'Libre Baskerville', Georgia, serif;
+  color: var(--ink);
+  line-height: 1.7;
+}
+.print-btn {
+  position: fixed; top: 24px; right: 24px; z-index: 1000;
+  background: var(--navy); color: var(--gold);
+  border: 2px solid var(--gold); padding: 14px 32px;
+  font-family: 'Josefin Sans', sans-serif; font-weight: 600;
+  font-size: 14px; letter-spacing: 3px; text-transform: uppercase;
+  cursor: pointer; transition: all 0.3s;
+}
+.print-btn:hover { background: var(--gold); color: var(--navy); }
+
+/* PAGE SYSTEM */
+.page {
+  width: 210mm; min-height: 297mm; margin: 20px auto;
+  background: var(--paper); position: relative; overflow: hidden;
+  box-shadow: 0 4px 40px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05);
+}
+.page-inner { padding: 60px 55px; min-height: 297mm; position: relative; }
+
+/* COVER */
+.cover {
+  background: var(--navy-deep);
+  display: flex; align-items: center; justify-content: center;
+  min-height: 297mm; position: relative;
+}
+.cover::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 20%, rgba(197,165,90,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 80%, rgba(26,122,109,0.1) 0%, transparent 50%),
+    repeating-linear-gradient(45deg, transparent, transparent 40px, rgba(197,165,90,0.02) 40px, rgba(197,165,90,0.02) 41px);
+}
+.cover-border {
+  position: absolute; inset: 18px;
+  border: 1px solid var(--gold); opacity: 0.4;
+}
+.cover-border-inner {
+  position: absolute; inset: 24px;
+  border: 2px solid var(--gold); opacity: 0.2;
+}
+.cover-content {
+  text-align: center; position: relative; z-index: 2; padding: 40px;
+}
+.cover-ornament {
+  width: 120px; height: 2px; background: var(--gold);
+  margin: 0 auto 40px; position: relative;
+}
+.cover-ornament::before, .cover-ornament::after {
+  content: ''; position: absolute; width: 8px; height: 8px;
+  border: 1px solid var(--gold); transform: rotate(45deg); top: -3px;
+}
+.cover-ornament::before { left: -16px; }
+.cover-ornament::after { right: -16px; }
+.cover-number {
+  font-family: 'Cormorant Garamond', serif; font-size: 140px;
+  font-weight: 300; color: var(--gold); line-height: 1;
+  letter-spacing: -5px; opacity: 0.9;
+}
+.cover-label {
+  font-family: 'Josefin Sans', sans-serif; font-size: 13px;
+  letter-spacing: 8px; text-transform: uppercase;
+  color: var(--gold-light); margin-top: -10px; margin-bottom: 30px;
+}
+.cover-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 52px;
+  font-weight: 300; color: var(--cream); line-height: 1.2;
+  margin-bottom: 8px; letter-spacing: 2px;
+}
+.cover-title em { font-style: italic; color: var(--gold); font-weight: 400; }
+.cover-sub {
+  font-family: 'Josefin Sans', sans-serif; font-size: 11px;
+  letter-spacing: 6px; text-transform: uppercase;
+  color: var(--teal-light); margin-bottom: 50px;
+}
+.cover-destinations {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px;
+  max-width: 500px; margin: 0 auto 50px;
+}
+.cover-dest {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 4px; text-transform: uppercase; color: var(--gold-light);
+  opacity: 0.7; padding: 4px 0;
+}
+.cover-dest::before { content: '~ '; opacity: 0.4; }
+.cover-dest::after { content: ' ~'; opacity: 0.4; }
+.cover-bottom {
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 5px; text-transform: uppercase;
+  color: rgba(197,165,90,0.4);
+}
+
+/* TABLE OF CONTENTS */
+.toc-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 42px;
+  font-weight: 300; color: var(--navy); text-align: center;
+  margin-bottom: 10px; letter-spacing: 3px;
+}
+.toc-line {
+  width: 60px; height: 2px; background: var(--gold);
+  margin: 0 auto 40px;
+}
+.toc-section {
+  margin-bottom: 28px;
+}
+.toc-section-title {
+  font-family: 'Josefin Sans', sans-serif; font-size: 12px;
+  letter-spacing: 5px; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 10px;
+  padding-bottom: 6px; border-bottom: 1px solid var(--cream-dark);
+}
+.toc-entry {
+  display: flex; align-items: baseline; padding: 3px 0;
+  font-size: 13px; color: var(--ink);
+}
+.toc-num {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  color: var(--gold); width: 28px; flex-shrink: 0;
+  font-weight: 600;
+}
+.toc-name { flex: 1; }
+.toc-dots {
+  flex: 1; border-bottom: 1px dotted #ccc;
+  margin: 0 8px; min-width: 30px; align-self: center; height: 10px;
+}
+.toc-page {
+  font-family: 'Josefin Sans', sans-serif; font-size: 11px;
+  color: #999; flex-shrink: 0;
+}
+
+/* CHAPTER HEADERS */
+.chapter-page {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 297mm; position: relative;
+}
+.chapter-bg {
+  position: absolute; inset: 0; opacity: 0.07;
+}
+.chapter-content {
+  text-align: center; position: relative; z-index: 2;
+}
+.chapter-region {
+  font-family: 'Josefin Sans', sans-serif; font-size: 11px;
+  letter-spacing: 8px; text-transform: uppercase; color: var(--teal);
+  margin-bottom: 20px;
+}
+.chapter-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 72px;
+  font-weight: 300; color: var(--navy); line-height: 1.1;
+  margin-bottom: 20px;
+}
+.chapter-count {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 5px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 30px;
+}
+.chapter-desc {
+  max-width: 420px; margin: 0 auto; font-size: 14px;
+  color: #666; font-style: italic; line-height: 1.8;
+}
+.chapter-line {
+  width: 40px; height: 2px; background: var(--gold);
+  margin: 24px auto 0;
+}
+
+/* PLACE ENTRIES */
+.place-entry {
+  margin-bottom: 44px; page-break-inside: avoid;
+}
+.place-header {
+  display: flex; align-items: flex-start; gap: 16px; margin-bottom: 14px;
+}
+.place-num {
+  font-family: 'Cormorant Garamond', serif; font-size: 36px;
+  font-weight: 300; color: var(--gold); line-height: 1;
+  min-width: 50px;
+}
+.place-titles { flex: 1; }
+.place-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 24px;
+  font-weight: 600; color: var(--navy); line-height: 1.2;
+  margin-bottom: 2px;
+}
+.place-thai {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 3px; text-transform: uppercase; color: var(--teal);
+}
+.place-badge {
+  display: inline-block; padding: 3px 12px;
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  background: var(--gold); color: white; margin-top: 6px;
+}
+.place-img {
+  width: 100%; height: 360px; margin-bottom: 14px;
+  border-radius: 4px; position: relative; overflow: hidden;
+}
+.place-img img {
+  width: 100%; height: 100%; object-fit: cover;
+  display: block;
+}
+.place-img-inner {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Josefin Sans', sans-serif; font-size: 11px;
+  letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+}
+.place-map {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--teal); text-decoration: none;
+  margin-top: 8px; padding: 5px 12px;
+  border: 1px solid var(--teal); transition: all 0.3s;
+}
+.place-map:hover { background: var(--teal); color: white; }
+.place-map svg { width: 14px; height: 14px; fill: currentColor; }
+.place-desc {
+  font-size: 13.5px; color: #444; margin-bottom: 14px; line-height: 1.8;
+}
+.place-details {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px;
+  padding: 14px 18px; background: var(--cream);
+  border-left: 3px solid var(--gold); font-size: 12px;
+}
+.place-detail-label {
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--teal); margin-bottom: 2px;
+}
+.place-detail-value { color: var(--ink); font-size: 12px; }
+.place-tip {
+  grid-column: 1 / -1; padding-top: 8px;
+  border-top: 1px solid var(--cream-dark);
+}
+.place-tip .place-detail-value {
+  font-style: italic; color: #666;
+}
+.place-divider {
+  width: 30px; height: 1px; background: var(--gold);
+  margin: 0 auto; opacity: 0.5;
+}
+
+/* BACK COVER */
+.back-cover {
+  background: var(--navy-deep); display: flex;
+  align-items: center; justify-content: center;
+  min-height: 297mm; position: relative;
+}
+.back-cover::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(197,165,90,0.08) 0%, transparent 70%);
+}
+.back-content {
+  text-align: center; position: relative; z-index: 2;
+  padding: 60px; max-width: 500px;
+}
+.back-quote {
+  font-family: 'Cormorant Garamond', serif; font-size: 26px;
+  font-weight: 300; font-style: italic; color: var(--cream);
+  line-height: 1.6; margin-bottom: 30px;
+}
+.back-quote-attr {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 50px;
+}
+.back-summary {
+  font-size: 13px; color: rgba(253,246,236,0.6);
+  line-height: 1.9; margin-bottom: 50px;
+}
+.back-barcode {
+  width: 140px; height: 60px; margin: 0 auto 12px;
+  background: repeating-linear-gradient(90deg,
+    var(--cream) 0px, var(--cream) 2px,
+    transparent 2px, transparent 4px,
+    var(--cream) 4px, var(--cream) 5px,
+    transparent 5px, transparent 8px,
+    var(--cream) 8px, var(--cream) 10px,
+    transparent 10px, transparent 11px
+  );
+  opacity: 0.6;
+}
+.back-isbn {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 3px; color: rgba(253,246,236,0.3);
+  margin-bottom: 30px;
+}
+.back-price {
+  font-family: 'Cormorant Garamond', serif; font-size: 28px;
+  color: var(--gold); font-weight: 300;
+}
+.back-price-label {
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 4px; text-transform: uppercase;
+  color: rgba(253,246,236,0.3); margin-top: 4px;
+}
+
+/* GRADIENTS FOR PLACE IMAGES */
+.grad-1 { background: linear-gradient(135deg, #0B1D3A, #1A7A6D); }
+.grad-2 { background: linear-gradient(135deg, #1A7A6D, #2EC4B6); }
+.grad-3 { background: linear-gradient(135deg, #C5A55A, #E07A5F); }
+.grad-4 { background: linear-gradient(135deg, #E07A5F, #F2A78F); }
+.grad-5 { background: linear-gradient(135deg, #0B1D3A, #C5A55A); }
+.grad-6 { background: linear-gradient(135deg, #2EC4B6, #C5A55A); }
+
+/* MAP PAGE */
+.map-page { min-height: auto; }
+.map-page .page-inner { padding: 40px 40px 30px; }
+.map-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 36px;
+  font-weight: 300; color: var(--navy); text-align: center;
+  margin-bottom: 6px; letter-spacing: 3px;
+}
+.map-subtitle {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  letter-spacing: 5px; text-transform: uppercase;
+  color: var(--teal); text-align: center; margin-bottom: 20px;
+}
+#thailand-map {
+  width: 100%; height: 600px; border-radius: 3px;
+  border: 2px solid var(--cream-dark); z-index: 1;
+}
+.map-legend {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 8px 20px; margin-top: 16px;
+}
+.map-legend-item {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; color: #666;
+}
+.map-legend-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 6px !important; font-family: 'Libre Baskerville', serif;
+  padding: 0 !important; overflow: hidden;
+}
+.leaflet-popup-content {
+  margin: 0 !important; font-size: 13px; width: 240px !important;
+}
+.popup-img {
+  width: 100%; height: 130px; object-fit: cover; display: block;
+}
+.popup-body {
+  padding: 10px 14px 12px;
+}
+.popup-num {
+  font-family: 'Josefin Sans', sans-serif; font-size: 10px;
+  color: var(--gold); font-weight: 600;
+}
+.popup-name {
+  font-family: 'Cormorant Garamond', serif; font-size: 16px;
+  font-weight: 600; color: var(--navy); margin: 2px 0;
+}
+.popup-region {
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--teal);
+  margin-bottom: 6px;
+}
+.popup-link {
+  display: inline-block; margin-top: 6px; padding: 4px 10px;
+  font-family: 'Josefin Sans', sans-serif; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase;
+  background: var(--navy); color: var(--gold);
+  text-decoration: none; transition: all 0.3s; cursor: pointer;
+}
+.popup-link:hover { background: var(--gold); color: var(--navy); }
+
+/* PRINT STYLES */
+@media print {
+  body { background: white; }
+  .print-btn { display: none; }
+  .page {
+    box-shadow: none; margin: 0;
+    page-break-after: always;
+    width: 100%; min-height: auto;
+  }
+  .chapter-page, .cover, .back-cover {
+    min-height: 100vh;
+  }
+  .place-entry { page-break-inside: avoid; margin-bottom: 10px !important; }
+  .place-img { height: 240px !important; margin-bottom: 4px !important; }
+  .place-header { margin-bottom: 4px !important; gap: 8px !important; }
+  .place-num { font-size: 24px !important; min-width: 32px !important; }
+  .place-name { font-size: 18px !important; }
+  .place-desc { margin-bottom: 4px !important; font-size: 11px !important; line-height: 1.4 !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .place-details { padding: 4px 12px !important; gap: 2px 14px !important; font-size: 10px !important; }
+  .place-detail-label { font-size: 8px !important; margin-bottom: 0 !important; }
+  .place-detail-value { font-size: 10px !important; }
+  .place-tip { padding-top: 2px !important; }
+  .page-inner { padding: 20px 40px !important; }
+  .place-map { font-size: 10px !important; margin-top: 2px !important; padding-top: 2px !important; }
+  .place-badge { padding: 2px 8px !important; font-size: 8px !important; }
+}
+@page { size: A4; margin: 0; }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">Print Book</button>
+
+<!-- COVER -->
+<div class="page cover">
+  <div class="cover-border"></div>
+  <div class="cover-border-inner"></div>
+  <div class="cover-content">
+    <div class="cover-ornament"></div>
+    <div class="cover-number">50</div>
+    <div class="cover-label">Must-Visit Places</div>
+    <h1 class="cover-title">The Ultimate Guide to<br><em>Thailand</em></h1>
+    <div class="cover-sub">A Curated Travel Companion</div>
+    <div class="cover-destinations">
+      <span class="cover-dest">Bangkok</span>
+      <span class="cover-dest">Phi Phi</span>
+      <span class="cover-dest">Krabi</span>
+      <span class="cover-dest">Koh Samui</span>
+      <span class="cover-dest">Koh Tao</span>
+      <span class="cover-dest">Phuket</span>
+    </div>
+    <div class="cover-ornament"></div>
+    <div class="cover-bottom">First Edition &mdash; 2026</div>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="page">
+  <div class="page-inner" id="toc"></div>
+</div>
+
+<!-- CHAPTERS (generated by JS) -->
+<div id="chapters"></div>
+
+<!-- INTERACTIVE MAP -->
+<div class="page map-page">
+  <div class="page-inner">
+    <div class="map-title">Your Journey at a Glance</div>
+    <div class="map-subtitle">Click any pin to jump to that destination</div>
+    <div id="thailand-map"></div>
+    <div class="map-legend" id="map-legend"></div>
+  </div>
+</div>
+
+<!-- BACK COVER -->
+<div class="page back-cover">
+  <div class="back-content">
+    <div class="back-quote">"Thailand whispers to the soul of every traveller &mdash; in golden temples, turquoise waters, and the warmth of a thousand smiles."</div>
+    <div class="back-quote-attr">&mdash; A Wanderer's Journal</div>
+    <div class="back-summary">
+      From the electrifying streets of Bangkok to the pristine shores of Koh Tao, this meticulously curated guide unveils 50 extraordinary destinations across six of Thailand's most beloved regions. Each entry features insider tips, practical details, and the stories that make these places unforgettable.
+    </div>
+    <div class="back-barcode"></div>
+    <div class="back-isbn">ISBN 978-0-000000-00-0</div>
+    <div class="back-price">$24.95</div>
+    <div class="back-price-label">Travel / Southeast Asia</div>
+  </div>
+</div>
+
+<script>
+const data = [
+  {
+    chapter: "Bangkok",
+    region: "Central Thailand",
+    desc: "A city that pulses with energy, where ancient temples rise beside glittering skyscrapers and street vendors craft culinary masterpieces at every corner.",
+    places: [
+      { name: "The Grand Palace", thai: "Phra Borom Maha Ratcha Wang", desc: "A dazzling complex of halls, pavilions, and sacred temples that has served as the residence of Thai kings since 1782. The emerald-roofed spires and intricate mosaic work make it the crown jewel of Bangkok's architectural heritage.", time: "Nov \u2013 Feb", fee: "500 THB", tip: "Arrive before 8:30 AM to beat the crowds. Dress modestly \u2014 shoulders and knees must be covered.", badge: "Iconic", img: "https://plus.unsplash.com/premium_photo-1664910440117-8f52edf50e67?w=1200&h=700&fit=crop&q=80", map: "Grand+Palace+Bangkok+Thailand" },
+      { name: "Wat Arun", thai: "Temple of Dawn", desc: "Rising majestically from the banks of the Chao Phraya River, this Khmer-style tower is encrusted with colourful porcelain and seashells that catch fire in the golden hour light.", time: "Year-round", fee: "100 THB", tip: "Visit at sunset from across the river first, then explore up close the following morning.", img: "https://plus.unsplash.com/premium_photo-1693149386423-2e4e264712e5?w=1200&h=700&fit=crop&q=80", map: "Wat+Arun+Bangkok+Thailand" },
+      { name: "Chatuchak Weekend Market", thai: "Talat Nat Chatuchak", desc: "Over 15,000 stalls sprawl across 35 acres in one of the world's largest outdoor markets. From vintage clothing to handmade ceramics and exotic plants, Chatuchak is a treasure hunter's paradise.", time: "Sat \u2013 Sun", fee: "Free", tip: "Download a map beforehand and mark your must-visit sections. The coconut ice cream is legendary.", badge: "Must-See", img: "https://images.unsplash.com/photo-1696437492959-b9a8c37df4ad?w=1200&h=700&fit=crop&q=80", map: "Chatuchak+Weekend+Market+Bangkok" },
+      { name: "Wat Pho", thai: "Temple of the Reclining Buddha", desc: "Home to a 46-metre gold-leaf reclining Buddha, this temple also serves as the birthplace of traditional Thai massage. The 1,000 Buddha images and tranquil courtyards offer hours of quiet exploration.", time: "Year-round", fee: "200 THB", tip: "Book a traditional Thai massage inside the temple complex for an authentic experience.", img: "https://plus.unsplash.com/premium_photo-1691086684103-a2d0319d79ac?w=1200&h=700&fit=crop&q=80", map: "Wat+Pho+Bangkok+Thailand" },
+      { name: "Chinatown (Yaowarat)", thai: "Yaowarat Road", desc: "When night falls, Yaowarat transforms into Bangkok's most electrifying food street. Neon signs blaze above woks shooting flames, and the scent of roasted duck and fresh oyster omelettes fills the air.", time: "Evenings", fee: "Free", tip: "Come hungry after 6 PM. Follow the crowds to find the best stalls \u2014 they know.", img: "https://images.unsplash.com/photo-1558685203-2c1f7ee563c3?w=1200&h=700&fit=crop&q=80", map: "Yaowarat+Road+Chinatown+Bangkok" },
+      { name: "Jim Thompson House", thai: "Baan Jim Thompson", desc: "This elegant museum showcases the art collection and traditional Thai houses of the American silk entrepreneur who mysteriously vanished in 1967. The lush tropical gardens are a hidden oasis in the city.", time: "Year-round", fee: "200 THB", tip: "The guided tour is included and reveals fascinating stories about Thompson's disappearance.", img: "https://images.unsplash.com/photo-1699203951009-4f4740ac5284?w=1200&h=700&fit=crop&q=80", map: "Jim+Thompson+House+Bangkok" },
+      { name: "Lumphini Park", thai: "Suan Lum", desc: "Bangkok's green lung where locals practice tai chi at dawn, monitor lizards patrol the lakeside, and the city skyline frames a surprisingly peaceful landscape of lakes and ancient trees.", time: "Early morning", fee: "Free", tip: "Rent a swan boat at sunset for a uniquely romantic Bangkok experience.", img: "https://images.unsplash.com/photo-1566466062486-ac641704793a?w=1200&h=700&fit=crop&q=80", map: "Lumphini+Park+Bangkok+Thailand" },
+      { name: "Asiatique The Riverfront", thai: "Asiatique", desc: "A beautifully restored riverside warehouse district blending shopping, dining, and entertainment. The giant Ferris wheel offers sweeping views of the glittering Chao Phraya at night.", time: "Evenings", fee: "Free entry", tip: "Take the free shuttle boat from Saphan Taksin BTS station for a scenic arrival.", img: "https://plus.unsplash.com/premium_photo-1734275012165-43a711e27271?w=1200&h=700&fit=crop&q=80", map: "Asiatique+The+Riverfront+Bangkok" },
+      { name: "Khao San Road", thai: "Thanon Khao San", desc: "The legendary backpacker thoroughfare has reinvented itself as a vibrant nightlife hub where travellers from every corner of the globe converge under a canopy of neon and music.", time: "Night", fee: "Free", tip: "Wander the quieter Soi Rambuttri next door for a more relaxed atmosphere with the same energy.", img: "https://plus.unsplash.com/premium_photo-1734275012165-43a711e27271?w=1200&h=700&fit=crop&q=80", map: "Khao+San+Road+Bangkok+Thailand" }
+    ]
+  },
+  {
+    chapter: "Phi Phi Islands",
+    region: "Andaman Sea",
+    desc: "Dramatic limestone cliffs plunging into impossibly clear waters \u2014 these islands are nature's most extravagant canvas, where every cove tells a different story.",
+    places: [
+      { name: "Maya Bay", thai: "Ao Maya", desc: "The legendary crescent beach framed by towering karst cliffs, made famous by 'The Beach.' After years of ecological restoration, it has reopened more pristine than ever with limited daily visitors.", time: "Oct \u2013 Apr", fee: "400 THB", tip: "Book the earliest morning slot for near-empty beach photos. Swimming is restricted to protect the reef.", badge: "Iconic", img: "https://plus.unsplash.com/premium_photo-1694475490571-e76a4d027c02?w=1200&h=700&fit=crop&q=80", map: "Maya+Bay+Phi+Phi+Islands+Thailand" },
+      { name: "Phi Phi Viewpoint", thai: "Phi Phi Viewpoint", desc: "A 30-minute uphill climb rewards you with a jaw-dropping panorama of twin bays curving around the island's narrow isthmus. The view at sunrise is nothing short of spiritual.", time: "Sunrise", fee: "30 THB", tip: "Bring a headlamp for the pre-dawn hike. The viewpoint has three levels \u2014 push to the top.", img: "https://plus.unsplash.com/premium_photo-1673288455625-fa00f5ff831f?w=1200&h=700&fit=crop&q=80", map: "Phi+Phi+Viewpoint+Thailand" },
+      { name: "Pileh Lagoon", thai: "Ao Pileh", desc: "An enclosed emerald lagoon surrounded by vertical limestone walls. The water is so clear it appears lit from within, and snorkelling here feels like swimming inside a precious gemstone.", time: "Morning", fee: "Boat tour", tip: "Go with a longtail boat for a more intimate experience than the speedboat tours.", badge: "Must-See", img: "https://images.unsplash.com/photo-1673087179244-96dc088f74d9?w=1200&h=700&fit=crop&q=80", map: "Pileh+Lagoon+Phi+Phi+Thailand" },
+      { name: "Monkey Beach", thai: "Hat Ling", desc: "A small sandy cove inhabited by a cheeky troop of macaques who have become expert at charming visitors. The turquoise water and jungle backdrop make it impossibly photogenic.", time: "Morning", fee: "Boat access", tip: "Keep belongings secure \u2014 the monkeys are skilled thieves. Don't feed them.", img: "https://plus.unsplash.com/premium_photo-1730035378578-cb261b5727e4?w=1200&h=700&fit=crop&q=80", map: "Monkey+Beach+Phi+Phi+Islands" },
+      { name: "Bamboo Island", thai: "Koh Mai Phai", desc: "A flat, palm-fringed island with powdery white sand and a shallow reef perfect for beginners. It's the closest thing to a desert island paradise you'll find near Phi Phi.", time: "Nov \u2013 Apr", fee: "400 THB", tip: "Bring your own snorkel gear for the best reef on the island's eastern side.", img: "https://images.unsplash.com/photo-1586567078458-b5e499305b97?w=1200&h=700&fit=crop&q=80", map: "Bamboo+Island+Phi+Phi+Thailand" },
+      { name: "Viking Cave", thai: "Tham Phaya Nak", desc: "Ancient cave paintings of sailing vessels decorate the walls of this dramatic cavern, while local collectors scale bamboo scaffolding to harvest valuable swift's nests high above.", time: "Boat tour", fee: "View from boat", tip: "Entry is restricted, but boats cruise close enough for excellent photos of the cliff paintings.", img: "https://plus.unsplash.com/premium_photo-1691086686871-035de764f69f?w=1200&h=700&fit=crop&q=80", map: "Viking+Cave+Phi+Phi+Islands" },
+      { name: "Loh Dalum Bay", thai: "Ao Loh Dalum", desc: "The social heartbeat of Phi Phi \u2014 a sweeping bay of warm shallow water that transforms from a serene swimming spot by day into the island's legendary fire-show party scene by night.", time: "Sunset onwards", fee: "Free", tip: "Grab a beanbag and bucket cocktail for the fire show that starts around 9 PM.", img: "https://plus.unsplash.com/premium_photo-1661929249555-0fa9921b6aef?w=1200&h=700&fit=crop&q=80", map: "Loh+Dalum+Bay+Phi+Phi+Thailand" },
+      { name: "Nui Beach", thai: "Ao Nui", desc: "Accessible only by a steep jungle trail or by boat, this hidden cove offers genuine seclusion. Dramatic rock formations frame a tiny strip of sand lapped by crystal waters.", time: "Midday", fee: "Free", tip: "Wear sturdy shoes for the trail. Bring water and snacks \u2014 there are no vendors here.", img: "https://plus.unsplash.com/premium_photo-1690963291830-3281149bed5d?w=1200&h=700&fit=crop&q=80", map: "Nui+Beach+Phi+Phi+Island" }
+    ]
+  },
+  {
+    chapter: "Krabi",
+    region: "Andaman Coast",
+    desc: "Where jungle-draped limestone karsts meet the Andaman Sea, Krabi offers a raw, untamed beauty that ranges from sacred caves to some of the world's finest beaches.",
+    places: [
+      { name: "Railay Beach", thai: "Hat Rai Leh", desc: "Accessible only by boat and flanked by vertical limestone cliffs, Railay is a world apart. World-class rock climbing routes scale the karsts above, while below, four distinct beaches offer everything from party vibes to total seclusion.", time: "Nov \u2013 Apr", fee: "Free", tip: "Stay overnight to experience the magical atmosphere after the day-trippers leave.", badge: "Iconic", img: "https://plus.unsplash.com/premium_photo-1734629912471-a0fe7bb1fd09?w=1200&h=700&fit=crop&q=80", map: "Railay+Beach+Krabi+Thailand" },
+      { name: "Tiger Cave Temple", thai: "Wat Tham Suea", desc: "1,237 steps carved into a sheer cliff face lead to a mountaintop shrine with 360-degree views over Krabi. The tiger paw prints in the cave below give this sacred site its name.", time: "Early morning", fee: "Free", tip: "Start climbing at 7 AM to avoid the heat. Bring water. The descent is harder than the ascent.", badge: "Must-See", img: "https://images.unsplash.com/photo-1704314482323-3f8fa667187c?w=1200&h=700&fit=crop&q=80", map: "Tiger+Cave+Temple+Krabi+Thailand" },
+      { name: "Emerald Pool", thai: "Sa Morakot", desc: "A natural thermal pool hidden deep in the lowland rainforest glows an unearthly emerald green. Fed by a warm mineral spring, the water maintains a perfect temperature year-round.", time: "Weekday mornings", fee: "200 THB", tip: "Walk the extra 800m to the less-visited Blue Pool \u2014 the colour is even more striking.", img: "https://plus.unsplash.com/premium_photo-1697730025298-c7f261b75609?w=1200&h=700&fit=crop&q=80", map: "Emerald+Pool+Sa+Morakot+Krabi" },
+      { name: "Four Islands Tour", thai: "Tour Si Koh", desc: "A classic Krabi day trip linking Tup Island, Chicken Island, Poda Island, and Phra Nang Cave Beach. At low tide, a sandbar emerges connecting Tup and Chicken islands for a surreal walk.", time: "Nov \u2013 Apr", fee: "~1,500 THB", tip: "Book a longtail boat for flexibility. The sandbar appears best between 11 AM and 2 PM.", img: "https://plus.unsplash.com/premium_photo-1673288453946-e7856ec4048a?w=1200&h=700&fit=crop&q=80", map: "Poda+Island+Krabi+Thailand" },
+      { name: "Ao Nang Beach", thai: "Hat Ao Nang", desc: "Krabi's main resort beach buzzes with energy. Longtail boats bob in the surf, street vendors grill fresh seafood, and the limestone islands on the horizon promise tomorrow's adventure.", time: "Year-round", fee: "Free", tip: "Use Ao Nang as your base \u2014 boats to Railay, Hong Island, and the Four Islands all depart from here.", img: "https://plus.unsplash.com/premium_photo-1673288453946-e7856ec4048a?w=1200&h=700&fit=crop&q=80", map: "Ao+Nang+Beach+Krabi+Thailand" },
+      { name: "Hot Springs Waterfall", thai: "Nam Tok Rawn", desc: "Warm mineral water cascades over smooth rocks in the jungle, creating natural jacuzzi pools at every level. The water temperature hovers around 40\u00b0C, perfect for soothing tired hiking muscles.", time: "Year-round", fee: "200 THB", tip: "Combine with Emerald Pool for a full nature day. The lower pools are the warmest.", img: "https://images.unsplash.com/photo-1704314929474-eda7dec5debd?w=1200&h=700&fit=crop&q=80", map: "Krabi+Hot+Springs+Thailand" },
+      { name: "Koh Hong Island", thai: "Koh Hong", desc: "A stunning island with a hidden interior lagoon accessible only by kayak through a narrow cave passage. The surrounding coral reef is among the healthiest in the Andaman Sea.", time: "Nov \u2013 Apr", fee: "300 THB", tip: "Limited to 300 visitors per day. Book an early morning longtail to guarantee entry.", img: "https://plus.unsplash.com/premium_photo-1673288455625-fa00f5ff831f?w=1200&h=700&fit=crop&q=80", map: "Koh+Hong+Island+Krabi+Thailand" },
+      { name: "Krabi Night Market", thai: "Talat Nat Krabi", desc: "Every Friday through Sunday, the waterfront comes alive with sizzling woks, handmade crafts, and live music. The grilled river prawns and mango sticky rice are the undisputed stars.", time: "Fri \u2013 Sun evenings", fee: "Free", tip: "Arrive at 6 PM to browse comfortably before the 8 PM rush. Bring cash in small bills.", img: "https://plus.unsplash.com/premium_photo-1661766065640-180669127878?w=1200&h=700&fit=crop&q=80", map: "Krabi+Night+Market+Thailand" }
+    ]
+  },
+  {
+    chapter: "Koh Samui",
+    region: "Gulf of Thailand",
+    desc: "The island that balances luxury with soul \u2014 where five-star resorts neighbour ancient fishing villages and hidden waterfalls wait just beyond the palm-lined roads.",
+    places: [
+      { name: "Ang Thong Marine Park", thai: "Mu Ko Ang Thong", desc: "An archipelago of 42 islands draped in virgin rainforest, hiding emerald lagoons, white sand beaches, and caves. The viewpoint overlooking the cluster of islands is one of Thailand's most photographed panoramas.", time: "Feb \u2013 Oct", fee: "300 THB", tip: "Book an overnight stay on the park's basic bungalows to have the islands to yourself at sunset.", badge: "Must-See", img: "https://plus.unsplash.com/premium_photo-1719955781545-c60219441bfc?w=1200&h=700&fit=crop&q=80", map: "Ang+Thong+National+Marine+Park+Thailand" },
+      { name: "Big Buddha Temple", thai: "Wat Phra Yai", desc: "A 12-metre golden Buddha sits serenely atop a small island connected to Samui by a causeway. The surrounding temple complex features ornate dragon staircases and panoramic sea views.", time: "Year-round", fee: "Free", tip: "Visit at dusk when the statue glows against the sunset and the temple is beautifully lit.", img: "https://images.unsplash.com/photo-1556031752-107cefc1c49a?w=1200&h=700&fit=crop&q=80", map: "Big+Buddha+Temple+Koh+Samui" },
+      { name: "Na Muang Waterfall", thai: "Nam Tok Na Muang", desc: "Twin waterfalls cascade through the island's mountainous interior. Na Muang 1 drops 18 metres into a natural swimming pool, while the more secluded Na Muang 2 requires a jungle trek.", time: "Nov \u2013 Feb", fee: "Free", tip: "Na Muang 2 is a 30-minute hike. Wear proper shoes \u2014 the path gets slippery.", img: "https://plus.unsplash.com/premium_photo-1726869782115-1550d3e5151c?w=1200&h=700&fit=crop&q=80", map: "Na+Muang+Waterfall+Koh+Samui" },
+      { name: "Fisherman's Village", thai: "Bophut", desc: "A charming strip of converted Chinese shophouses now housing boutique restaurants, art galleries, and craft shops. The Friday night walking street market is the island's social highlight.", time: "Friday evening", fee: "Free", tip: "Book a beachfront dinner table for sunset, then stroll the market after dark.", badge: "Must-See", img: "https://images.unsplash.com/photo-1701452692289-fe973a570af5?w=1200&h=700&fit=crop&q=80", map: "Fishermans+Village+Bophut+Koh+Samui" },
+      { name: "Hin Ta & Hin Yai Rocks", thai: "Grandfather & Grandmother Rocks", desc: "These naturally formed rock formations bear an uncanny resemblance to male and female anatomy, inspiring a charming local legend about an elderly couple lost at sea.", time: "Year-round", fee: "Free", tip: "The surrounding coastline has great tide pools for exploring. Visit at low tide.", img: "https://plus.unsplash.com/premium_photo-1673288453946-e7856ec4048a?w=1200&h=700&fit=crop&q=80", map: "Hin+Ta+Hin+Yai+Koh+Samui" },
+      { name: "Secret Buddha Garden", thai: "Magic Garden", desc: "High in the hills, a reclusive fruit farmer spent decades carving Buddhist and Hindu statues into the jungle landscape. The result is a mystical sculpture park shrouded in mist and moss.", time: "Morning", fee: "80 THB", tip: "4WD access only \u2014 book a guided jeep tour. The roads are extremely steep and rough.", img: "https://images.unsplash.com/photo-1556463207-5f043fc03306?w=1200&h=700&fit=crop&q=80", map: "Secret+Buddha+Garden+Koh+Samui" },
+      { name: "Chaweng Beach", thai: "Hat Chaweng", desc: "Samui's longest and most famous beach stretches 7 kilometres of fine white sand. The northern end offers calm swimming, while the southern strip pulses with beach clubs and nightlife.", time: "Dec \u2013 Apr", fee: "Free", tip: "The northern end near Chaweng Noi is quieter and better for swimming. Book sunbeds early.", img: "https://images.unsplash.com/photo-1515554892735-2976f1dfda07?w=1200&h=700&fit=crop&q=80", map: "Chaweng+Beach+Koh+Samui" },
+      { name: "Wat Plai Laem", thai: "Wat Plai Laem", desc: "A stunning contemporary temple complex set on a lake, featuring an 18-armed Guanyin statue and a giant laughing Buddha. The colourful architecture is unlike anything else on the island.", time: "Year-round", fee: "Free (donation)", tip: "Combine with Big Buddha Temple \u2014 they're only 5 minutes apart.", img: "https://images.unsplash.com/photo-1599995019098-2034ba6e4ef2?w=1200&h=700&fit=crop&q=80", map: "Wat+Plai+Laem+Koh+Samui" }
+    ]
+  },
+  {
+    chapter: "Koh Tao",
+    region: "Gulf of Thailand",
+    desc: "The tiny island with an enormous reputation \u2014 the world's most affordable dive destination, where every bay hides a coral garden and every sunset demands your full attention.",
+    places: [
+      { name: "Koh Nang Yuan", thai: "Koh Nang Yuan", desc: "Three small islands connected by a pristine sandbar create one of Thailand's most iconic images. The crystal-clear water and vibrant coral just offshore make it a snorkeller's dream.", time: "Year-round", fee: "100 THB", tip: "No plastic bottles allowed. Arrive by the first boat at 9 AM to capture the empty sandbar.", badge: "Iconic", img: "https://images.unsplash.com/photo-1588741145164-494800cdeda4?w=1200&h=700&fit=crop&q=80", map: "Koh+Nang+Yuan+Thailand" },
+      { name: "Japanese Gardens", thai: "Japanese Gardens", desc: "A shallow dive and snorkel site famed for its hard coral formations, sea turtles, and clouds of tropical fish. The site's gentle currents make it perfect for beginners and underwater photography.", time: "Mar \u2013 Sep", fee: "Boat/dive fee", tip: "Morning offers the best visibility. Join a half-day snorkel tour that includes this site.", img: "https://images.unsplash.com/photo-1692285736030-03fb3ba9cd18?w=1200&h=700&fit=crop&q=80", map: "Japanese+Gardens+Koh+Tao" },
+      { name: "Shark Bay", thai: "Ao Thian Ok", desc: "Despite the intimidating name, this bay is home to harmless blacktip reef sharks that patrol the shallows at dawn and dusk. It's one of the most reliable shark-sighting spots in Thailand.", time: "Dawn & dusk", fee: "Free", tip: "Stay at the viewpoint resort for guaranteed early access. The sharks are most active at 6 AM.", badge: "Must-See", img: "https://images.unsplash.com/photo-1704266622964-9493ed3cc94d?w=1200&h=700&fit=crop&q=80", map: "Shark+Bay+Koh+Tao+Thailand" },
+      { name: "Tanote Bay", thai: "Ao Tanot", desc: "A boulder-strewn bay with a dramatic cliff-jumping rock and excellent shore snorkelling. The underwater boulders create a maze of swim-throughs popular with freediving enthusiasts.", time: "Year-round", fee: "Free", tip: "The cliff jump is about 6 metres. Check the depth before jumping \u2014 it varies with tide.", img: "https://images.unsplash.com/photo-1764464456352-c1a5728b6e5a?w=1200&h=700&fit=crop&q=80", map: "Tanote+Bay+Koh+Tao" },
+      { name: "Mango Viewpoint", thai: "Mango Viewpoint", desc: "The island's highest accessible viewpoint delivers a 360-degree panorama encompassing Koh Nang Yuan, Sairee Beach, and the open ocean. The trek up is steep but mercifully short.", time: "Sunset", fee: "100 THB", tip: "The smoothie bar at the top serves excellent mango shakes. Budget 45 minutes for the hike.", img: "https://images.unsplash.com/photo-1626815233554-fbe3fdb5b15c?w=1200&h=700&fit=crop&q=80", map: "Mango+Viewpoint+Koh+Tao" },
+      { name: "Sairee Beach", thai: "Hat Sairee", desc: "The main social artery of Koh Tao \u2014 a long stretch of sand lined with dive shops, beach bars, and restaurants. The sunsets here are legendary, best watched with your feet in the water.", time: "Year-round", fee: "Free", tip: "Walk to the far north end for a quieter atmosphere and better swimming conditions.", img: "https://images.unsplash.com/photo-1764464456219-22286004cb91?w=1200&h=700&fit=crop&q=80", map: "Sairee+Beach+Koh+Tao" },
+      { name: "Ao Leuk Bay", thai: "Ao Leuk", desc: "A sheltered bay with calm, shallow waters and an exceptionally healthy coral reef that starts right from the shore. Giant sea turtles frequently graze on the seagrass beds here.", time: "Year-round", fee: "50 THB", tip: "Bring your own snorkel gear. The coral starts just 10 metres from shore. Don't touch anything.", img: "https://plus.unsplash.com/premium_photo-1675875488072-85a2358ca94e?w=1200&h=700&fit=crop&q=80", map: "Ao+Leuk+Koh+Tao" }
+    ]
+  },
+  {
+    chapter: "Phuket",
+    region: "Andaman Sea",
+    desc: "Thailand's largest island offers a world unto itself \u2014 from the pastel Sino-Portuguese streets of Old Town to the thundering surf of the west coast and the serene bays of the south.",
+    places: [
+      { name: "Phang Nga Bay", thai: "Ao Phang Nga", desc: "Hundreds of limestone karsts rise vertically from the emerald sea, creating a landscape so surreal it was chosen as a Bond villain's lair. James Bond Island remains the bay's most photographed pinnacle.", time: "Nov \u2013 Apr", fee: "300 THB park fee", tip: "Book a sunrise kayak tour to explore sea caves before the tour boats arrive.", badge: "Iconic", img: "https://plus.unsplash.com/premium_photo-1673288453946-e7856ec4048a?w=1200&h=700&fit=crop&q=80", map: "Phang+Nga+Bay+Thailand" },
+      { name: "Old Phuket Town", thai: "Phuket Old Town", desc: "Pastel-painted Sino-Portuguese shophouses line Thalang Road, now home to hip cafes, art galleries, and boutique shops. The Sunday Walking Street market transforms the area into a festive food paradise.", time: "Sunday evening", fee: "Free", tip: "Walk Soi Romanee for the most photogenic street. The best coffee is at local roasteries, not chains.", badge: "Must-See", img: "https://plus.unsplash.com/premium_photo-1752140697600-c78c0ce62efa?w=1200&h=700&fit=crop&q=80", map: "Old+Phuket+Town+Thailand" },
+      { name: "Big Buddha Phuket", thai: "Phra Phutthamingmongkhol Akenakkiri", desc: "A 45-metre white marble Buddha sits atop Nakkerd Hill, visible from almost anywhere on the island. The panoramic views from the base extend from Chalong Bay to Kata Beach.", time: "Year-round", fee: "Free (donation)", tip: "Visit at sunset for golden views. The wind at the top can be strong \u2014 hold onto hats.", img: "https://images.unsplash.com/photo-1687510015486-c4b7cc992e79?w=1200&h=700&fit=crop&q=80", map: "Big+Buddha+Phuket+Thailand" },
+      { name: "Kata Beach", thai: "Hat Kata", desc: "A beautiful crescent of sand framed by headlands, Kata offers excellent swimming, reliable surf breaks in season, and a more refined atmosphere than its boisterous neighbour Patong.", time: "Nov \u2013 Apr", fee: "Free", tip: "The southern end has the best surf from May to October. Board rentals are cheap.", img: "https://plus.unsplash.com/premium_photo-1734629912488-4f758e37a000?w=1200&h=700&fit=crop&q=80", map: "Kata+Beach+Phuket+Thailand" },
+      { name: "Promthep Cape", thai: "Laem Promthep", desc: "The island's southernmost point is the undisputed sunset champion of Phuket. The viewing platform overlooks rocky outcrops where the Andaman Sea crashes in dramatic fashion.", time: "Sunset", fee: "Free", tip: "Arrive 45 minutes before sunset to secure a spot. The lighthouse behind offers even better views.", img: "https://images.unsplash.com/photo-1552464717-70ffd59710bf?w=1200&h=700&fit=crop&q=80", map: "Promthep+Cape+Phuket" },
+      { name: "Wat Chalong", thai: "Wat Chaiyathararam", desc: "Phuket's most important temple houses relics of revered monks and features a soaring Grand Pagoda with fragments believed to be from the Buddha himself. The interior murals are extraordinary.", time: "Year-round", fee: "Free", tip: "Climb to the top floor of the Grand Pagoda for views and to see the relic chamber.", img: "https://plus.unsplash.com/premium_photo-1661882477461-20d16af70819?w=1200&h=700&fit=crop&q=80", map: "Wat+Chalong+Phuket+Thailand" },
+      { name: "Bangla Road", thai: "Thanon Bangla", desc: "Patong's neon-drenched walking street is Phuket's most famous nightlife strip. Love it or hate it, the energy is undeniable \u2014 a sensory overload of music, lights, and street performers.", time: "Night", fee: "Free", tip: "Go once for the experience. For better nightlife, try the rooftop bars in Kata or Old Town.", img: "https://images.unsplash.com/photo-1642391326089-e1de34462ff2?w=1200&h=700&fit=crop&q=80", map: "Bangla+Road+Patong+Phuket" },
+      { name: "Similan Islands", thai: "Mu Ko Similan", desc: "A cluster of nine granite islands boasting some of the world's top dive sites. The underwater visibility often exceeds 30 metres, revealing manta rays, whale sharks, and pristine coral walls.", time: "Nov \u2013 May", fee: "500 THB", tip: "Book a liveaboard for the full experience. Day trips from Phuket are rushed but still worthwhile.", badge: "Must-See", img: "https://plus.unsplash.com/premium_photo-1681582960531-7b5de57fb276?w=1200&h=700&fit=crop&q=80", map: "Similan+Islands+Thailand" },
+      { name: "Laem Singh Beach", thai: "Hat Laem Singh", desc: "A hidden gem tucked between Kamala and Surin beaches, accessible by a steep trail through the jungle. The small cove feels private and exclusive, with boulders perfect for cliff-top sunbathing.", time: "Nov \u2013 Apr", fee: "Free", tip: "The path down is steep but manageable. Bring everything you need \u2014 no vendors on the beach.", img: "https://plus.unsplash.com/premium_photo-1673288453946-e7856ec4048a?w=1200&h=700&fit=crop&q=80", map: "Laem+Singh+Beach+Phuket" }
+    ]
+  }
+];
+
+// Generate TOC
+const tocEl = document.getElementById('toc');
+let tocHTML = '<div class="toc-title">Contents</div><div class="toc-line"></div>';
+let placeNum = 1;
+data.forEach(ch => {
+  tocHTML += `<div class="toc-section"><div class="toc-section-title">${ch.chapter}</div>`;
+  ch.places.forEach(p => {
+    tocHTML += `<div class="toc-entry"><span class="toc-num">${String(placeNum).padStart(2,'0')}</span><span class="toc-name">${p.name}</span><span class="toc-dots"></span><span class="toc-page">${placeNum + 4}</span></div>`;
+    placeNum++;
+  });
+  tocHTML += '</div>';
+});
+tocEl.innerHTML = tocHTML;
+
+// Generate chapters
+const chaptersEl = document.getElementById('chapters');
+let html = '';
+let num = 1;
+const gradients = ['grad-1','grad-2','grad-3','grad-4','grad-5','grad-6'];
+
+data.forEach((ch, ci) => {
+  // Chapter header page
+  html += `<div class="page chapter-page">
+    <div class="chapter-bg" style="background: ${ci % 2 === 0 ?
+      'repeating-linear-gradient(45deg, var(--navy) 0px, var(--navy) 1px, transparent 1px, transparent 20px)' :
+      'repeating-linear-gradient(-45deg, var(--teal) 0px, var(--teal) 1px, transparent 1px, transparent 20px)'}"></div>
+    <div class="chapter-content">
+      <div class="chapter-region">${ch.region}</div>
+      <h2 class="chapter-name">${ch.chapter}</h2>
+      <div class="chapter-count">${ch.places.length} Places to Discover</div>
+      <p class="chapter-desc">${ch.desc}</p>
+      <div class="chapter-line"></div>
+    </div>
+  </div>`;
+
+  // Place entries - group into pages
+  let pageContent = '';
+  ch.places.forEach((p, pi) => {
+    const grad = gradients[(num - 1) % gradients.length];
+    const badgeHTML = p.badge ? `<span class="place-badge">${p.badge}</span>` : '';
+    const mapURL = `https://www.google.com/maps/search/?api=1&query=${p.map}`;
+    pageContent += `<div class="place-entry" id="place-${num}">
+      <div class="place-header">
+        <div class="place-num">${String(num).padStart(2,'0')}</div>
+        <div class="place-titles">
+          <div class="place-name">${p.name}</div>
+          <div class="place-thai">${p.thai}</div>
+          ${badgeHTML}
+        </div>
+      </div>
+      <div class="place-img ${grad}">
+        <img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.place-img-inner').style.display='flex'">
+        <div class="place-img-inner" style="display:none;position:absolute;inset:0">[ Photo ]</div>
+      </div>
+      <div class="place-desc">${p.desc}</div>
+      <div class="place-details">
+        <div><div class="place-detail-label">Best Time</div><div class="place-detail-value">${p.time}</div></div>
+        <div><div class="place-detail-label">Entry Fee</div><div class="place-detail-value">${p.fee}</div></div>
+        <div class="place-tip"><div class="place-detail-label">Pro Tip</div><div class="place-detail-value">${p.tip}</div></div>
+        <div style="grid-column:1/-1;padding-top:8px;border-top:1px solid var(--cream-dark)">
+          <a href="${mapURL}" target="_blank" class="place-map">
+            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            View on Google Maps
+          </a>
+        </div>
+      </div>
+    </div>`;
+
+    // Break into pages every 2 entries
+    if ((pi + 1) % 2 === 0 || pi === ch.places.length - 1) {
+      html += `<div class="page"><div class="page-inner">${pageContent}</div></div>`;
+      pageContent = '';
+    }
+    num++;
+  });
+});
+
+chaptersEl.innerHTML = html;
+
+// === INTERACTIVE MAP ===
+const coords = [
+  // Bangkok
+  [13.7500,100.4914],[13.7437,100.4888],[13.7999,100.5533],[13.7465,100.4930],
+  [13.7407,100.5087],[13.7488,100.5295],[13.7308,100.5417],[13.7062,100.5019],[13.7588,100.4971],
+  // Phi Phi
+  [7.6783,98.7647],[7.7387,98.7757],[7.6756,98.7578],[7.7456,98.7668],
+  [7.8088,98.7801],[7.6945,98.7611],[7.7393,98.7717],[7.7321,98.7684],
+  // Krabi
+  [8.0117,98.8378],[8.1267,98.9228],[7.9321,99.2678],[7.9467,98.8089],
+  [8.0330,98.8236],[8.0567,99.1878],[8.0867,98.7011],[8.0572,98.9178],
+  // Koh Samui
+  [9.6167,99.7167],[9.5321,100.0633],[9.4556,100.0167],[9.5517,100.0022],
+  [9.4578,100.0567],[9.4667,100.0389],[9.5267,100.0611],[9.5489,100.0656],
+  // Koh Tao
+  [10.1167,99.8133],[10.1017,99.8100],[10.0650,99.8389],[10.0800,99.8467],
+  [10.0833,99.8317],[10.0950,99.8183],[10.0733,99.8417],
+  // Phuket
+  [8.2750,98.5000],[7.8822,98.3867],[7.8278,98.3128],[7.8189,98.2983],
+  [7.7583,98.3056],[7.8422,98.3389],[7.8900,98.2958],[8.6500,97.6500],[7.9467,98.2811]
+];
+
+const chapterColors = {
+  'Bangkok': '#E07A5F',
+  'Phi Phi Islands': '#2EC4B6',
+  'Krabi': '#1A7A6D',
+  'Koh Samui': '#C5A55A',
+  'Koh Tao': '#0B1D3A',
+  'Phuket': '#7B2D8E'
+};
+
+// Build legend
+const legendEl = document.getElementById('map-legend');
+let legendHTML = '';
+Object.entries(chapterColors).forEach(([name, color]) => {
+  legendHTML += `<div class="map-legend-item"><div class="map-legend-dot" style="background:${color}"></div>${name}</div>`;
+});
+legendEl.innerHTML = legendHTML;
+
+// Wait for images to settle, then init map
+setTimeout(() => {
+  window.thaiMap = L.map('thailand-map', {
+    scrollWheelZoom: true,
+    zoomControl: true
+  }).setView([10.8, 99.5], 6);
+  const map = window.thaiMap;
+  setTimeout(() => { map.invalidateSize(); map.setView([10.8, 99.5], 6); }, 500);
+
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  let idx = 0;
+  data.forEach((ch) => {
+    const color = chapterColors[ch.chapter] || '#C5A55A';
+    ch.places.forEach((p) => {
+      const c = coords[idx];
+      const placeId = idx + 1;
+      if (c) {
+        const icon = L.divIcon({
+          className: 'custom-marker',
+          html: `<div style="
+            width:28px;height:28px;border-radius:50%;
+            background:${color};border:3px solid white;
+            box-shadow:0 2px 8px rgba(0,0,0,0.3);
+            display:flex;align-items:center;justify-content:center;
+            font-family:'Josefin Sans',sans-serif;font-size:10px;
+            font-weight:700;color:white;
+          ">${String(placeId).padStart(2,'0')}</div>`,
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -18]
+        });
+
+        const marker = L.marker(c, { icon }).addTo(map);
+        marker.bindPopup(`
+          <div>
+            <img class="popup-img" src="${p.img}" alt="${p.name}" onerror="this.style.display='none'">
+            <div class="popup-body">
+              <div class="popup-num">#${String(placeId).padStart(2,'0')} &middot; ${ch.chapter}</div>
+              <div class="popup-name">${p.name}</div>
+              <div class="popup-region">${p.thai}</div>
+              <a class="popup-link" onclick="document.getElementById('place-${placeId}').scrollIntoView({behavior:'smooth',block:'center'});return false;" href="#">
+                Read More &rarr;
+              </a>
+            </div>
+          </div>
+        `, { maxWidth: 240, minWidth: 240 });
+      }
+      idx++;
+    });
+  });
+}, 500);
+</script>
+</body>
+</html>
